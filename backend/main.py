@@ -375,31 +375,31 @@ async def get_matches(user_id: Optional[int] = None, db: Session = Depends(get_d
 
 @app.post("/matches/{match_id}/accept")
 async def accept_match(
-    match_id: int, 
+    match_id: int,
     user_id: int,
     db: Session = Depends(get_db)
 ):
     """
     Accept a match as one of the participants.
-    
+
     Both the offer poster and request poster must accept
     for the match to be confirmed.
     """
     match = db.query(Match).filter(Match.id == match_id).first()
     if not match:
         raise HTTPException(status_code=404, detail="Match not found")
-    
+
     # Determine which side this user is on
     offer = db.query(Favor).filter(Favor.id == match.offer_id).first()
     request = db.query(Favor).filter(Favor.id == match.request_id).first()
-    
+
     if offer and offer.user_id == user_id:
         match.offer_accepted = True
     elif request and request.user_id == user_id:
         match.request_accepted = True
     else:
         raise HTTPException(status_code=403, detail="User not part of this match")
-    
+
     # Check if both accepted
     if match.offer_accepted and match.request_accepted:
         match.is_confirmed = True
@@ -408,14 +408,56 @@ async def accept_match(
             offer.status = FavorStatus.MATCHED
         if request:
             request.status = FavorStatus.MATCHED
-    
+
     db.commit()
-    
+
     return {
         "match_id": match_id,
         "offer_accepted": match.offer_accepted,
         "request_accepted": match.request_accepted,
         "is_confirmed": match.is_confirmed
+    }
+
+
+@app.get("/matches/{match_id}/introduction")
+async def get_introduction(match_id: int, db: Session = Depends(get_db)):
+    """
+    Generate a personalized introduction message for a confirmed match.
+
+    Uses Claude to craft a warm, friendly introduction that:
+    - Acknowledges what each person brings to the exchange
+    - Suggests next steps
+    - Helps break the ice
+
+    Only works for confirmed matches (both parties accepted).
+    """
+    from ai_coordinator import facilitate_introduction
+
+    match = db.query(Match).filter(Match.id == match_id).first()
+    if not match:
+        raise HTTPException(status_code=404, detail="Match not found")
+
+    if not match.is_confirmed:
+        raise HTTPException(
+            status_code=400,
+            detail="Match must be confirmed by both parties before generating introduction"
+        )
+
+    # Fetch the offer and request with user details
+    offer = db.query(Favor).filter(Favor.id == match.offer_id).first()
+    request = db.query(Favor).filter(Favor.id == match.request_id).first()
+
+    if not offer or not request:
+        raise HTTPException(status_code=404, detail="Favor data not found")
+
+    # Generate the introduction using Claude
+    introduction = facilitate_introduction(offer, request)
+
+    return {
+        "match_id": match_id,
+        "introduction": introduction,
+        "offer_user": offer.user.name if offer.user else "Unknown",
+        "request_user": request.user.name if request.user else "Unknown"
     }
 
 

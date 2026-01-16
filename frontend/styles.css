@@ -591,6 +591,58 @@ main {
     font-size: 0.9rem;
 }
 
+.match-introduction {
+    margin-top: var(--space-md);
+}
+
+.btn-get-intro {
+    width: 100%;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--primary);
+    color: var(--text-inverse);
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.btn-get-intro:hover {
+    background: var(--primary-light);
+}
+
+.introduction-message {
+    background: var(--bg-secondary);
+    padding: var(--space-md);
+    border-radius: var(--radius-sm);
+    border-left: 4px solid var(--primary);
+}
+
+.introduction-message h4 {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: var(--space-sm);
+}
+
+.introduction-message p {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.match-introduction .loading {
+    padding: var(--space-md);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-style: italic;
+    text-align: center;
+}
+
 /* ---------------------------------------------------------------------------
    EMPTY & LOADING STATES
    ---------------------------------------------------------------------------

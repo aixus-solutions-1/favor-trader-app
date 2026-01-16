@@ -133,6 +133,10 @@ const api = {
         return this.request(`/matches/${matchId}/accept?user_id=${userId}`, {
             method: 'POST'
         });
+    },
+
+    getIntroduction(matchId) {
+        return this.request(`/matches/${matchId}/introduction`);
     }
 };
 
@@ -250,7 +254,7 @@ const ui = {
      */
     renderMatches(matches) {
         const list = this.elements.matchesList;
-        
+
         if (matches.length === 0) {
             list.innerHTML = `
                 <div class="empty-state">
@@ -260,12 +264,12 @@ const ui = {
             `;
             return;
         }
-        
+
         list.innerHTML = matches.map(match => {
             const isConfirmed = match.is_confirmed;
-            
+
             return `
-                <article class="match-card ${isConfirmed ? 'confirmed' : ''}">
+                <article class="match-card ${isConfirmed ? 'confirmed' : ''}" data-match-id="${match.id}">
                     <div class="match-header">
                         <div class="match-score">
                             <span>${match.confidence_score}% match</span>
@@ -274,7 +278,7 @@ const ui = {
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="match-parties">
                         <div class="match-party">
                             <div class="label">Offering</div>
@@ -288,13 +292,20 @@ const ui = {
                             <div class="user">${escapeHtml(match.request_user)}</div>
                         </div>
                     </div>
-                    
+
                     <div class="match-reasoning">
                         ${escapeHtml(match.ai_reasoning)}
                     </div>
-                    
-                    ${isConfirmed 
-                        ? '<div class="status-confirmed">✓ Match Confirmed!</div>'
+
+                    ${isConfirmed
+                        ? `
+                            <div class="status-confirmed">✓ Match Confirmed!</div>
+                            <div class="match-introduction" id="intro-${match.id}">
+                                <button class="btn-get-intro" data-match-id="${match.id}">
+                                    Get Introduction Message
+                                </button>
+                            </div>
+                        `
                         : `
                             <div class="match-actions">
                                 <button class="btn-accept" data-match-id="${match.id}">
@@ -306,10 +317,15 @@ const ui = {
                 </article>
             `;
         }).join('');
-        
+
         // Attach event listeners to accept buttons
         list.querySelectorAll('.btn-accept').forEach(btn => {
             btn.addEventListener('click', () => app.acceptMatch(btn.dataset.matchId));
+        });
+
+        // Attach event listeners to introduction buttons
+        list.querySelectorAll('.btn-get-intro').forEach(btn => {
+            btn.addEventListener('click', () => app.getIntroductionMessage(btn.dataset.matchId));
         });
     }
 };
@@ -503,20 +519,55 @@ const app = {
             ui.showToast('Please select a user first', 'error');
             return;
         }
-        
+
         try {
             const result = await api.acceptMatch(matchId, state.currentUserId);
-            
+
             if (result.is_confirmed) {
                 ui.showToast('Match confirmed! 🎉', 'success');
             } else {
                 ui.showToast('Accepted! Waiting for other party...', 'success');
             }
-            
+
             await this.loadMatches();
-            
+
         } catch (error) {
             ui.showToast(`Failed to accept: ${error.message}`, 'error');
+        }
+    },
+
+    /**
+     * Get and display the introduction message for a confirmed match.
+     */
+    async getIntroductionMessage(matchId) {
+        const introContainer = document.getElementById(`intro-${matchId}`);
+        if (!introContainer) return;
+
+        // Show loading state
+        introContainer.innerHTML = '<p class="loading">Generating introduction...</p>';
+
+        try {
+            const result = await api.getIntroduction(matchId);
+
+            // Display the introduction message
+            introContainer.innerHTML = `
+                <div class="introduction-message">
+                    <h4>Introduction</h4>
+                    <p>${escapeHtml(result.introduction)}</p>
+                </div>
+            `;
+
+        } catch (error) {
+            ui.showToast(`Failed to get introduction: ${error.message}`, 'error');
+            introContainer.innerHTML = `
+                <button class="btn-get-intro" data-match-id="${matchId}">
+                    Get Introduction Message
+                </button>
+            `;
+            // Reattach event listener
+            introContainer.querySelector('.btn-get-intro').addEventListener('click', () =>
+                this.getIntroductionMessage(matchId)
+            );
         }
     }
 };
