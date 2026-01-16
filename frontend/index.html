@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2d5a45">
+    <meta name="description" content="Exchange skills and resources with your community - no money needed.">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/static/manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    
+    <title>Favor Trader</title>
+    
+    <!-- Fonts: Warm, friendly typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <!-- 
+    APP STRUCTURE
+    =============
+    Single-page app with three main views:
+    1. Feed: Browse all offers and requests
+    2. Post: Create a new favor
+    3. Matches: See your suggested matches
+    
+    Navigation at bottom (mobile-first pattern)
+    -->
+    
+    <div id="app">
+        <!-- Header -->
+        <header class="app-header">
+            <h1>Favor Trader</h1>
+            <p class="tagline">Share skills. Build community.</p>
+        </header>
+        
+        <!-- User Selector (demo mode) -->
+        <div class="user-selector">
+            <label for="current-user">Acting as:</label>
+            <select id="current-user">
+                <option value="">Select a user...</option>
+            </select>
+        </div>
+        
+        <!-- Main Content Area -->
+        <main id="main-content">
+            <!-- Feed View (default) -->
+            <section id="view-feed" class="view active">
+                <div class="view-header">
+                    <h2>Community Board</h2>
+                    <div class="filter-tabs">
+                        <button class="tab active" data-filter="all">All</button>
+                        <button class="tab" data-filter="offer">Offers</button>
+                        <button class="tab" data-filter="request">Requests</button>
+                    </div>
+                </div>
+                <div id="favors-list" class="favors-list">
+                    <!-- Favors loaded dynamically -->
+                    <div class="loading">Loading community favors...</div>
+                </div>
+            </section>
+            
+            <!-- Post View -->
+            <section id="view-post" class="view">
+                <div class="view-header">
+                    <h2>Share with Community</h2>
+                </div>
+                <form id="favor-form" class="favor-form">
+                    <div class="form-group">
+                        <label>I want to...</label>
+                        <div class="toggle-group">
+                            <button type="button" class="toggle active" data-type="offer">
+                                <span class="icon">🤲</span>
+                                Offer help
+                            </button>
+                            <button type="button" class="toggle" data-type="request">
+                                <span class="icon">🙋</span>
+                                Request help
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="favor-title">Title</label>
+                        <input 
+                            type="text" 
+                            id="favor-title" 
+                            placeholder="e.g., Python tutoring, Garden help"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="favor-description">Description</label>
+                        <textarea 
+                            id="favor-description" 
+                            rows="4"
+                            placeholder="Be specific! Include what, when, and any requirements."
+                            required
+                        ></textarea>
+                        <span class="hint">Better descriptions = better matches</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="favor-category">Category</label>
+                        <select id="favor-category">
+                            <option value="general">General</option>
+                            <option value="education">Education & Skills</option>
+                            <option value="tech">Tech & Digital</option>
+                            <option value="food">Food & Cooking</option>
+                            <option value="repair">Repair & Maintenance</option>
+                            <option value="gardening">Gardening & Plants</option>
+                            <option value="creative">Creative & Arts</option>
+                            <option value="physical">Physical Help</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        Post to Community
+                    </button>
+                </form>
+            </section>
+            
+            <!-- Matches View -->
+            <section id="view-matches" class="view">
+                <div class="view-header">
+                    <h2>Your Matches</h2>
+                    <p class="subtitle">AI-suggested connections</p>
+                </div>
+                <div id="matches-list" class="matches-list">
+                    <!-- Matches loaded dynamically -->
+                    <div class="empty-state">
+                        <span class="icon">🤝</span>
+                        <p>Post an offer or request to get matched!</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-btn active" data-view="feed">
+                <span class="icon">📋</span>
+                <span class="label">Feed</span>
+            </button>
+            <button class="nav-btn" data-view="post">
+                <span class="icon">➕</span>
+                <span class="label">Post</span>
+            </button>
+            <button class="nav-btn" data-view="matches">
+                <span class="icon">🤝</span>
+                <span class="label">Matches</span>
+            </button>
+        </nav>
+        
+        <!-- Toast Notifications -->
+        <div id="toast" class="toast"></div>
+    </div>
+    
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+# Favor Trader - Python Dependencies
+# ===================================
+# Install with: pip install -r requirements.txt
+
+# Web Framework
+# FastAPI: Modern, fast web framework for building APIs
+# Docs: https://fastapi.tiangolo.com/
+fastapi>=0.104.0
+
+# ASGI Server
+# Uvicorn: Lightning-fast server to run FastAPI
+# The [standard] extra includes useful performance optimizations
+uvicorn[standard]>=0.24.0
+
+# Database ORM
+# SQLAlchemy: Python SQL toolkit and Object-Relational Mapper
+# We use 2.0 style for modern patterns
+sqlalchemy>=2.0.0
+
+# Data Validation
+# Pydantic: Data validation using Python type hints
+# FastAPI uses this automatically, but listed for clarity
+pydantic>=2.0.0
+
+# AI Integration
+# Anthropic: Official Python client for Claude API
+# Docs: https://docs.anthropic.com/
+anthropic>=0.39.0
+
+# Optional: Development Tools
+# Uncomment these for development convenience
+
+# Auto-reload and debugging
+# watchfiles>=0.21.0
+
+# Testing
+# pytest>=7.4.0
+# httpx>=0.25.0  # For testing FastAPI endpoints
+
+# Code formatting
+# black>=23.0.0
+# isort>=5.12.0
